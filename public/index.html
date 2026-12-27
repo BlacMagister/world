@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211363">
+  <meta name="description" content="Satu perahu, dua kucing, tiga potong surat. Main berdua di satu layar dan dayung melintasi telaga saat senja.">
+  <title>Satu Perahu · Game untuk berdua</title>
+  <link rel="icon" type="image/png" href="./art/hati.png">
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="./font/jersey-10.ttf">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <picture class="scene" id="sunset">
+      <source media="(max-aspect-ratio: 9/10)" srcset="./art/senja-tegak.webp">
+      <img src="./art/senja.webp" alt="" fetchpriority="high" draggable="false">
+    </picture>
+    <picture class="scene" id="pond" hidden>
+      <source media="(max-aspect-ratio: 9/10)" srcset="./art/telaga-tegak.webp">
+      <img src="./art/telaga.webp" alt="" draggable="false" fetchpriority="low">
+    </picture>
+    <canvas id="water" aria-hidden="true"></canvas>
+
+    <section id="home" aria-label="Menu utama">
+      <h1 aria-label="Satu Perahu">
+        <img class="satu" src="./art/satu.png" alt="Satu">
+        <img class="perahu" src="./art/perahu.png" alt="Perahu">
+        <i class="glint first"></i><i class="glint second"></i>
+        <i class="glint third"></i><i class="glint fourth"></i>
+      </h1>
+      <div class="meta">
+        <img src="./art/teman.png" alt=""> 2 pemain <span>·</span> 1 layar
+      </div>
+      <canvas id="couple" width="264" height="160" role="img"
+        aria-label="Oyen dan Mochi duduk berdampingan di perahu kayu."></canvas>
+      <div class="choices">
+        <button type="button" class="panel primary" id="start">
+          <img src="./art/main.png" alt="">Mulai Main
+        </button>
+        <button type="button" class="link" id="how">
+          <img src="./art/buku.png" alt="">Cara Main
+        </button>
+      </div>
+    </section>
+
+    <section id="game" hidden aria-label="Mendayung di telaga">
+      <button type="button" class="panel tool" id="pause" aria-label="Jeda" aria-keyshortcuts="Escape">
+        <img src="./art/jeda.png" alt="">
+      </button>
+      <div id="score" class="panel" role="status" aria-live="polite">
+        <img src="./art/surat.png" alt="Potongan surat terkumpul">
+        <span id="count">0</span><span class="slash">/</span>3
+      </div>
+      <p id="hint" aria-live="polite"></p>
+      <div class="paddles">
+        <button type="button" class="panel paddle left" id="left" aria-label="Dayung kiri, Oyen" aria-keyshortcuts="A" aria-pressed="false">
+          <span class="portrait oyen"></span><span>Oyen</span><kbd>A</kbd>
+        </button>
+        <button type="button" class="panel paddle right" id="right" aria-label="Dayung kanan, Mochi" aria-keyshortcuts="L" aria-pressed="false">
+          <kbd>L</kbd><span>Mochi</span><span class="portrait mochi"></span>
+        </button>
+      </div>
+    </section>
+
+    <div class="tools">
+      <button type="button" class="panel tool" id="audio" aria-label="Suara" aria-pressed="true">
+        <img src="./art/suara.png" alt="">
+      </button>
+      <button type="button" class="panel tool" id="expand" aria-label="Layar penuh" aria-pressed="false" hidden>
+        <img src="./art/layar.png" alt="">
+      </button>
+    </div>
+
+    <dialog id="guide" class="panel" aria-labelledby="guide-title">
+      <button type="button" class="close" aria-label="Tutup"><img src="./art/tutup.png" alt=""></button>
+      <h2 id="guide-title">Cara Main</h2>
+      <p>Kumpulkan 3 perahu kertas untuk menyusun surat cinta.</p>
+      <div class="pair">
+        <div><span class="portrait oyen"></span>Oyen <kbd>A</kbd><small>Belok kanan</small></div>
+        <div><span class="portrait mochi"></span>Mochi <kbd>L</kbd><small>Belok kiri</small></div>
+      </div>
+      <p>Tahan tombol di layar atau pakai keyboard. Dayung berdua untuk maju.</p>
+      <p class="emphasis">Lepas dayung untuk mengambil surat. Pasanganmu tetap mendayung. Buka surat terakhir bersama!</p>
+      <button type="button" class="panel primary" id="understand">Mengerti</button>
+    </dialog>
+
+    <dialog id="break" class="panel" aria-labelledby="pause-title">
+      <h2 id="pause-title">Istirahat dulu</h2>
+      <button type="button" class="panel primary" id="resume"><img src="./art/main.png" alt="">Lanjut</button>
+      <button type="button" class="link" id="instructions">Cara Main</button>
+      <button type="button" class="link" id="quit">Ke Menu</button>
+    </dialog>
+
+    <dialog id="ending" class="panel letter" aria-labelledby="end-title">
+      <img class="seal" src="./art/hati.png" alt="">
+      <h2 id="end-title">Untuk teman satu perahuku,</h2>
+      <p id="message"></p>
+      <p id="signature">Dari kucing di sebelahmu</p>
+      <button type="button" class="panel primary" id="again">Main Lagi</button>
+      <button type="button" class="link" id="menu">Ke Menu</button>
+    </dialog>
+    <noscript>Aktifkan JavaScript untuk memainkan Satu Perahu.</noscript>
+  </main>
+</body>
+</html>
