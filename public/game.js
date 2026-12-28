@@ -3,6 +3,7 @@ const clamp = (x, low, high) => Math.max(low, Math.min(x, high));
 const approach = (value, goal, rate, dt) => value + (goal - value) * (1 - Math.exp(-rate * dt));
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 export const GOAL = 3;
+export const DOCK_RADIUS = .89;
 
 export function arena(width, height, hudBottom, controlsTop) {
   const size = Math.min(width * .215, height * .163, 175);
@@ -72,7 +73,7 @@ export function pickup(s) {
 }
 
 export function hint(s, touch) {
-  if (s.count === GOAL) return 'Suratnya lengkap!';
+  if (s.count === GOAL) return 'Tiga surat terkumpul!';
   if (s.wait > 0) return s.count === 1 ? 'Oyen dapat satu!' : 'Mochi juga dapat!';
   if (s.moored) {
     if (s.count === 0) return 'Oyen ambil surat, Mochi jaga perahu!';
@@ -130,7 +131,7 @@ export function step(s, input, dt) {
   s.x += s.vx * dt;
   s.y += s.vy * dt;
 
-  if (Math.hypot(s.x - point.x, s.y - point.y) <= bounds.size * .89) {
+  if (Math.hypot(s.x - point.x, s.y - point.y) <= bounds.size * DOCK_RADIUS) {
     s.moored = true;
     s.turn = s.vx = s.vy = 0;
     return { type: 'dock', ...point };
@@ -155,18 +156,4 @@ export function step(s, input, dt) {
       return { type: 'bump', x, y };
     }
   }
-}
-
-export function letter(s) {
-  if (s.bumps) {
-    const times = s.bumps === 1 ? 'sekali' : s.bumps + ' kali';
-    return 'Tadi kita nabrak tepi telaga ' + times + '. Yang pertama itu aku sengaja. Biar kamu duduk di sebelahku sedikit lebih lama.';
-  }
-  if (s.rotation > Math.PI * 3) {
-    return 'Kita muter-muter cari surat ini. Padahal dari awal, tempat yang paling aku suka sudah ketemu. Di sebelahmu.';
-  }
-  if (s.elapsed > 35) {
-    return 'Katanya, kalau sudah sore harus pulang. Tapi kalau kamu yang pegang dayung satunya, boleh pura-pura lupa jalan pulang?';
-  }
-  return 'Tahu kenapa aku pilih perahu sekecil ini? Biar waktu kita pura-pura lihat bintang, bahuku bisa nyenggol bahumu.';
 }

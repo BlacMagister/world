@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GOAL, arena, hint, letter, newRound, pickup, resize, step, target } from '../public/game.js';
+import { GOAL, arena, hint, newRound, pickup, resize, step, target } from '../public/game.js';
+
+import { ending, readLetter } from '../public/letters.js';
 
 const laptop = arena(1280, 720, 78, 625);
 const phone = arena(390, 844, 80, 760);
@@ -104,7 +106,7 @@ test('the bank turns the boat back, records the bump, and keeps the letter reach
   assert.equal(s.bumps, 1);
   assert.ok(s.x > phone.left);
   assert.ok(s.angle > 0);
-  assert.match(letter(s), /sekali/);
+  assert.match(readLetter(ending(s, 10), s.bumps).body, /sekali/);
   const point = target(s);
   assert.ok(point.x >= phone.left && point.x <= phone.left + phone.width);
 });
@@ -135,7 +137,7 @@ test('the directions on screen lead to all three pickups in each layout', () => 
       assert.equal(s.count, GOAL);
       assert.equal(events.filter(e => e === 'found').length, GOAL);
       assert.equal(target(s), null);
-      assert.ok(letter(s).length > 20);
+      assert.ok(readLetter(ending(s, 10), s.bumps).body.length > 20);
       advance(s, both, 4);
       assert.equal(s.count, GOAL);
       assert.equal(s.wait, 0);

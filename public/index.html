@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#211363">
-  <meta name="description" content="Satu perahu, dua kucing, tiga potong surat. Main berdua di satu layar dan dayung melintasi telaga saat senja.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Mainkan Oyen dan Mochi, dua kucing yang berbagi perahu. Undang pasanganmu, nyalakan mic, dan temukan surat-surat lucu di telaga.">
   <title>Satu Perahu · Game untuk berdua</title>
   <link rel="icon" type="image/png" href="./art/hati.png">
   <link rel="preload" as="font" type="font/ttf" crossorigin href="./font/jersey-10.ttf">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./main.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./main.js?v=2"></script>
 </head>
 <body>
   <main id="app">
@@ -30,76 +31,131 @@
         <i class="glint first"></i><i class="glint second"></i>
         <i class="glint third"></i><i class="glint fourth"></i>
       </h1>
-      <div class="meta">
-        <img src="./art/teman.png" alt=""> 2 pemain <span>·</span> 1 layar
-      </div>
+      <div class="meta"><img src="./art/teman.png" alt="">2 pemain <span>·</span> 1 atau 2 layar</div>
       <canvas id="couple" width="264" height="160" role="img"
         aria-label="Oyen dan Mochi duduk berdampingan di perahu kayu."></canvas>
       <div class="choices">
-        <button type="button" class="panel primary" id="start">
-          <img src="./art/main.png" alt="">Mulai Main
-        </button>
-        <button type="button" class="link" id="how">
-          <img src="./art/buku.png" alt="">Cara Main
-        </button>
+        <button class="panel primary" id="online"><img src="./art/daring.png" alt="">Main Online</button>
+        <button class="panel primary secondary" id="start"><img src="./art/teman.png" alt="">Satu Layar</button>
       </div>
+      <button class="panel toolbar-label" id="inbox" aria-label="Kotak Surat">
+        <img src="./art/surat.png" alt=""><span>Kotak Surat</span>
+      </button>
     </section>
 
     <section id="game" hidden aria-label="Mendayung di telaga">
-      <button type="button" class="panel tool" id="pause" aria-label="Jeda" aria-keyshortcuts="Escape">
+      <button class="panel tool" id="pause" aria-label="Jeda" aria-keyshortcuts="Escape">
         <img src="./art/jeda.png" alt="">
       </button>
-      <div id="score" class="panel" role="status" aria-live="polite">
-        <img src="./art/surat.png" alt="Potongan surat terkumpul">
-        <span id="count">0</span><span class="slash">/</span>3
-      </div>
+      <button class="panel tool" id="love" aria-label="Kirim hati" title="Kirim hati">
+        <img src="./art/hati.png" alt="">
+      </button>
+      <button id="score" class="panel" aria-label="Baca ulang surat yang ditemukan" disabled>
+        <img src="./art/surat.png" alt="">
+        <span id="count" aria-live="polite">0</span><span class="slash">/</span>3
+      </button>
       <p id="hint" aria-live="polite"></p>
       <div class="paddles">
-        <button type="button" class="panel paddle left" id="left" aria-label="Dayung kiri, Oyen" aria-keyshortcuts="A" aria-pressed="false">
+        <button class="panel paddle left" id="left" aria-label="Dayung kiri, Oyen" aria-keyshortcuts="A" aria-pressed="false">
           <span class="portrait oyen"></span><span>Oyen</span><kbd>A</kbd>
         </button>
-        <button type="button" class="panel paddle right" id="right" aria-label="Dayung kanan, Mochi" aria-keyshortcuts="L" aria-pressed="false">
+        <div id="game-talk" class="talk-slot"></div>
+        <button class="panel paddle right" id="right" aria-label="Dayung kanan, Mochi" aria-keyshortcuts="L" aria-pressed="false">
           <kbd>L</kbd><span>Mochi</span><span class="portrait mochi"></span>
         </button>
       </div>
     </section>
 
     <div class="tools">
-      <button type="button" class="panel tool" id="audio" aria-label="Suara" aria-pressed="true">
+      <button class="panel toolbar-label" id="how" title="Cara Main" aria-label="Cara Main">
+        <img src="./art/buku.png" alt=""><span>Cara Main</span>
+      </button>
+      <button class="panel tool" id="audio" aria-label="Musik dan efek" title="Musik dan efek" aria-pressed="true">
         <img src="./art/suara.png" alt="">
       </button>
-      <button type="button" class="panel tool" id="expand" aria-label="Layar penuh" aria-pressed="false" hidden>
+      <button class="panel tool" id="expand" aria-label="Layar penuh" title="Layar penuh" aria-pressed="false" hidden>
         <img src="./art/layar.png" alt="">
       </button>
     </div>
 
+    <div id="talk" hidden>
+      <button id="mic" class="panel comm" aria-pressed="false">
+        <img src="./art/mic-off.png" alt=""><span>Mic mati</span>
+      </button>
+      <button id="listen" class="panel comm" aria-pressed="true">
+        <img src="./art/headset.png" alt=""><span></span>
+      </button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+
+    <dialog id="room" class="panel" aria-labelledby="room-title">
+      <button class="close" id="leave-room" aria-label="Keluar dari ruang"><img src="./art/tutup.png" alt=""></button>
+      <h2 id="room-title">Main Online</h2>
+      <div class="crew">
+        <div><span class="portrait oyen"></span>Oyen<small id="oyen-role">Buat ruang</small></div>
+        <img src="./art/hati.png" alt="">
+        <div><span class="portrait mochi"></span>Mochi<small id="mochi-role">Gabung</small></div>
+      </div>
+      <p id="room-status" role="status"></p>
+      <div id="choose-actions" class="stack">
+        <button class="panel primary" id="create">Buat Ruang</button>
+        <button class="link" id="join-mode">Gabung Ruang</button>
+      </div>
+      <div id="invite-actions" class="stack" hidden>
+        <canvas id="qr" width="180" height="180" aria-label="Pindai untuk masuk sebagai Mochi"></canvas>
+        <input id="invite-url" type="text" readonly aria-label="Tautan rahasia ruangan">
+        <button class="panel primary" id="copy">Salin Tautan</button>
+        <button class="link" id="share" hidden>Bagikan</button>
+      </div>
+      <div id="join-actions" class="stack" hidden>
+        <input type="text" id="entry" aria-label="Tautan undangan" placeholder="Tempel tautan di sini" autocomplete="off"
+               autocapitalize="off" spellcheck="false" maxlength="1024">
+        <button class="panel primary" id="join">Gabung</button>
+      </div>
+      <div id="ready-actions" class="stack" hidden>
+        <div id="lobby-talk" class="talk-slot"></div>
+        <button class="panel primary" id="ready">Aku Siap</button>
+      </div>
+      <button class="panel primary" id="retry" hidden>Coba Lagi</button>
+      <p class="privacy" id="privacy">Mic mulai dalam keadaan mati. Koneksi memakai WebRTC atau relay HTTPS terenkripsi lewat ppng.io. Bagikan tautan hanya ke pasanganmu.</p>
+    </dialog>
+
     <dialog id="guide" class="panel" aria-labelledby="guide-title">
-      <button type="button" class="close" aria-label="Tutup"><img src="./art/tutup.png" alt=""></button>
+      <button class="close" id="close-guide" aria-label="Tutup"><img src="./art/tutup.png" alt=""></button>
       <h2 id="guide-title">Cara Main</h2>
-      <p>Kumpulkan 3 perahu kertas untuk menyusun surat cinta.</p>
+      <p>Ambil 3 surat di telaga. Pegang satu dayung per pemain.</p>
       <div class="pair">
         <div><span class="portrait oyen"></span>Oyen <kbd>A</kbd><small>Belok kanan</small></div>
         <div><span class="portrait mochi"></span>Mochi <kbd>L</kbd><small>Belok kiri</small></div>
       </div>
-      <p>Tahan tombol di layar atau pakai keyboard. Dayung berdua untuk maju.</p>
-      <p class="emphasis">Lepas dayung untuk mengambil surat. Pasanganmu tetap mendayung. Buka surat terakhir bersama!</p>
-      <button type="button" class="panel primary" id="understand">Mengerti</button>
+      <p>Tahan berdua untuk maju. Ikuti petunjuk di atas dayung saat mengambil surat.</p>
+      <p class="emphasis">Beda HP? Pilih Main Online, buat ruang, lalu kirim tautan ke pasanganmu. Mic bisa dinyalakan kapan saja di ruang berdua.</p>
+      <div id="guide-talk" class="talk-slot"></div>
+      <button class="panel primary" id="understand">Mengerti</button>
     </dialog>
 
     <dialog id="break" class="panel" aria-labelledby="pause-title">
       <h2 id="pause-title">Istirahat dulu</h2>
-      <button type="button" class="panel primary" id="resume"><img src="./art/main.png" alt="">Lanjut</button>
-      <button type="button" class="link" id="instructions">Cara Main</button>
-      <button type="button" class="link" id="quit">Ke Menu</button>
+      <div id="pause-talk" class="talk-slot"></div>
+      <button class="panel primary" id="resume">Lanjut</button>
+      <button class="link" id="instructions">Cara Main</button>
+      <button class="link" id="quit">Ke Menu</button>
     </dialog>
 
     <dialog id="ending" class="panel letter" aria-labelledby="end-title">
-      <img class="seal" src="./art/hati.png" alt="">
-      <h2 id="end-title">Untuk teman satu perahuku,</h2>
-      <p id="message"></p>
-      <p id="signature">Dari kucing di sebelahmu</p>
-      <button type="button" class="panel primary" id="again">Main Lagi</button>
-      <button type="button" class="link" id="menu">Ke Menu</button>
+      <button class="close" id="close-mail" aria-label="Tutup kotak surat"><img src="./art/tutup.png" alt=""></button>
+      <div class="letter-head">
+        <button id="prev" aria-label="Surat sebelumnya"><img src="./art/kiri.png" alt=""></button>
+        <button id="seal" aria-label="Kirim hati"><img class="seal" src="./art/stempel-ikan.png" alt=""></button>
+        <button id="next" aria-label="Surat berikutnya"><img src="./art/kanan.png" alt=""></button>
+      </div>
+      <div id="index"></div>
+      <h2 id="end-title"></h2>
+      <p id="message" aria-live="polite"></p>
+      <p id="signature"></p>
+      <div id="letter-talk" class="talk-slot"></div>
+      <button class="panel primary" id="again">Lanjut</button>
+      <button class="link" id="menu">Ke Menu</button>
     </dialog>
     <noscript>Aktifkan JavaScript untuk memainkan Satu Perahu.</noscript>
   </main>

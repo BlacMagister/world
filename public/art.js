@@ -1,6 +1,9 @@
+import { lakeLife, wake } from './lake.js';
+
 // Pixel sprites share a palette and are drawn at their native scale on the menu.
 const sprites = {};
-const images = ['oyen', 'mochi', 'buritan', 'lambung', 'dayung', 'hati', 'sampan', 'surat', 'kayuh'];
+const images = ['oyen', 'mochi', 'buritan', 'lambung', 'dayung', 'hati', 'sampan',
+  'surat', 'kayuh', 'kayuh-pita', 'telaga-sprites'];
 export const ready = Promise.all(images.map(name => {
   const img = new Image();
   sprites[name] = img;
@@ -113,8 +116,9 @@ function glow(ctx, x, y, radius, color) {
 // Deterministic positions avoid flicker on resize. Only glints move, keeping
 // the shore, sky and map still even when the players start to turn.
 const wave = n => (Math.sin(n * 53.17) * 4721.25 % 1 + 1) % 1;
-export function atmosphere(ctx, w, h, t, playing) {
+export function atmosphere(ctx, w, h, t, playing, happy) {
   ctx.clearRect(0, 0, w, h);
+  lakeLife(ctx, sprites['telaga-sprites'], sprites.hati, w, h, t, playing, happy);
   const unit = Math.max(1, Math.round(Math.min(w, h) / 373));
   for (let i = 1; i <= 105; i++) {
     const x = Math.round(w * wave(i * 1.6));
@@ -168,7 +172,7 @@ function drawPaper(ctx, point, time, s) {
   ctx.restore();
 }
 
-function drawBoat(ctx, s, time, input) {
+function drawBoat(ctx, s, time, input, happy) {
   const { size } = s.bounds;
   const moving = Math.hypot(s.vx, s.vy) > 8;
   const stroke = Math.sin(time * 7.2);
@@ -200,13 +204,13 @@ function drawBoat(ctx, s, time, input) {
     if (side > 0) ctx.scale(-1, 1);
     ctx.translate(-28, 8);
     ctx.rotate(active ? stroke * .62 : -.23);
-    ctx.drawImage(sprites.kayuh, -48, -10);
+    ctx.drawImage(side < 0 ? sprites.kayuh : sprites['kayuh-pita'], -48, -10);
     if (active) ripple(ctx, -39, 6, 15 + Math.round(stroke * 3), time * 6, '#fff7cb');
     ctx.restore();
     ctx.save();
     ctx.translate(side * 18, 6);
     ctx.rotate(-s.angle);
-    const face = active || s.wait > 0 ? 2 : blink(time, side === 1 ? 1 : 0);
+    const face = happy || active || s.wait > 0 ? 2 : blink(time, side === 1 ? 1 : 0);
     catFace(ctx, side < 0 ? sprites.oyen : sprites.mochi, face, -19, -15, 38);
     ctx.restore();
   }
@@ -240,9 +244,10 @@ function drawCharge(ctx, s, point) {
   ctx.restore();
 }
 
-export function drawRound(ctx, round, point, time, input, effects) {
+export function drawRound(ctx, round, point, time, input, effects, trail, happy) {
+  if (trail) wake(ctx, round, time, trail);
   if (point) drawPaper(ctx, point, time, round);
-  drawBoat(ctx, round, time, input);
+  drawBoat(ctx, round, time, input, happy);
   if (round.moored) drawCharge(ctx, round, point);
   for (const effect of effects) {
     const age = time - effect.start;

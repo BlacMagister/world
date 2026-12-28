@@ -12,6 +12,13 @@ let context, master, noise;
 let tick = 0;
 let next = 0;
 let enabled = true;
+let talking = false;
+const volume = () => enabled ? (talking ? .16 : .46) : 0;
+export function chatting(active) {
+  if (talking === active) return;
+  talking = active;
+  if (master) master.gain.setTargetAtTime(volume(), context.currentTime, .08);
+}
 try { enabled = localStorage.getItem('satu-perahu-suara') !== 'off'; } catch { /* Private storage. */ }
 export const isOn = () => enabled;
 
@@ -23,7 +30,7 @@ export function activate() {
   if (!context) {
     context = new AudioContext();
     master = context.createGain();
-    master.gain.value = .46;
+    master.gain.value = volume();
     master.connect(context.destination);
     noise = context.createBuffer(1, Math.floor(context.sampleRate * .28), context.sampleRate);
     const data = noise.getChannelData(0);
@@ -35,7 +42,7 @@ export function toggle() {
   enabled = !enabled;
   try { localStorage.setItem('satu-perahu-suara', enabled ? 'on' : 'off'); } catch { /* Optional. */ }
   if (enabled) activate();
-  if (master) master.gain.setTargetAtTime(enabled ? .46 : 0, context.currentTime, .02);
+  if (master) master.gain.setTargetAtTime(volume(), context.currentTime, .02);
 }
 export function quiet() {
   if (context?.state === 'running') context.suspend().catch(() => {});
@@ -77,6 +84,7 @@ export function play(name) {
   if (name === 'bump') return note(54, t, .28, .22, 'triangle', -14);
   const sequence = {
     tap: [76, 79],
+    kiss: [79, 84, 88, 91],
     start: [60, 67, 72, 76],
     dock: [72, 79],
     found: [76, 79, 84, 88],
