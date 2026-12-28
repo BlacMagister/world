@@ -1,3 +1,4 @@
+import { icon } from '../draw/pixels.js';
 import { inviteURL, newKey, parseKey } from './pipe.js';
 import { Connection } from './connection.js';
 import { Voice } from './voice.js';
@@ -55,8 +56,9 @@ async function qrCode(link) {
   }
 }
 
-function choose() {
-  view('choose', 'Main Online', 'Oyen mengundang, Mochi ikut mendayung. Buka di dua perangkat.');
+function choose(withStory) {
+  view('choose', withStory ? 'Kantor Pos Jam 25' : 'Dayung Bebas',
+    withStory ? 'Satu jam nyasar. Dua kucing. Empat akhir cerita.' : 'Cari tiga surat di telaga bersama pasanganmu.');
 }
 
 function showInvite(key = '') {
@@ -69,7 +71,14 @@ function showInvite(key = '') {
 export class Lobby {
   constructor(callbacks) {
     this.callbacks = callbacks;
-    el('online').onclick = el('retry').onclick = choose;
+    this.withStory = true;
+    const select = active => {
+      this.withStory = active;
+      choose(active);
+    };
+    el('story').onclick = () => select(true);
+    el('free').onclick = () => select(false);
+    el('retry').onclick = () => choose(this.withStory);
     el('create').onclick = () => this.open(true);
     el('join-mode').onclick = () => showInvite();
     el('join').onclick = () => this.open(false);
@@ -175,13 +184,13 @@ export class Lobby {
     mic.setAttribute('aria-pressed', String(v.on));
     mic.title = v.on ? 'Matikan mikrofon' : v.pending ? 'Batalkan izin mic' : 'Nyalakan mikrofon';
     mic.setAttribute('aria-label', mic.title);
-    mic.querySelector('img').src = v.on ? './art/mic.png' : './art/mic-off.png';
+    mic.querySelector('img').src = v.on ? icon('mic') : icon('mic-off');
     mic.querySelector('span').textContent = state;
     listen.setAttribute('aria-pressed', String(v.listening));
     listen.setAttribute('data-live', String(v.listening && v.remoteOn));
     listen.title = (v.listening ? 'Bisukan ' : 'Dengar ') + other;
     listen.setAttribute('aria-label', listen.title);
-    listen.querySelector('img').src = v.listening ? './art/headset.png' : './art/headset-off.png';
+    listen.querySelector('img').src = v.listening ? icon('headset') : icon('headset-off');
     listen.querySelector('span').textContent = remote;
   }
 

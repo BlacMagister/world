@@ -55,7 +55,7 @@ export function resize(round, bounds) {
 export function target(round) {
   const { bounds, route, count } = round;
   if (count >= GOAL) return null;
-  const [x, y] = route[count];
+  const [x, y] = round.lights?.[0] ?? route[count];
   return { x: bounds.left + bounds.width * x, y: bounds.top + bounds.height * y };
 }
 
@@ -132,6 +132,10 @@ export function step(s, input, dt) {
   s.y += s.vy * dt;
 
   if (Math.hypot(s.x - point.x, s.y - point.y) <= bounds.size * DOCK_RADIUS) {
+    if (s.lights?.length) {
+      s.lights.shift();
+      return { type: 'light', ...point };
+    }
     s.moored = true;
     s.turn = s.vx = s.vy = 0;
     return { type: 'dock', ...point };

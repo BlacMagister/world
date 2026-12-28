@@ -2,59 +2,55 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#211363">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Mainkan Oyen dan Mochi, dua kucing yang berbagi perahu. Undang pasanganmu, nyalakan mic, dan temukan surat-surat lucu di telaga.">
-  <title>Satu Perahu · Game untuk berdua</title>
-  <link rel="icon" type="image/png" href="./art/hati.png">
-  <link rel="preload" as="font" type="font/ttf" crossorigin href="./font/jersey-10.ttf">
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./main.js?v=2"></script>
+  <meta name="description" content="Kencan Oyen dan Mochi terjebak di jam 25.00. Mainkan cerita berdua di satu atau dua layar, kirim surat menembus waktu dan temukan empat akhir cerita.">
+  <title>Satu Perahu · Kantor Pos Jam 25</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./episode.css">
+  <script type="module" src="./main.js?v=3"></script>
 </head>
 <body>
-  <main id="app">
-    <picture class="scene" id="sunset">
-      <source media="(max-aspect-ratio: 9/10)" srcset="./art/senja-tegak.webp">
-      <img src="./art/senja.webp" alt="" fetchpriority="high" draggable="false">
-    </picture>
-    <picture class="scene" id="pond" hidden>
-      <source media="(max-aspect-ratio: 9/10)" srcset="./art/telaga-tegak.webp">
-      <img src="./art/telaga.webp" alt="" draggable="false" fetchpriority="low">
-    </picture>
+  <main id="app" aria-busy="true">
+    <div id="loading" role="status"><i></i>Menurunkan perahu…</div>
+    <canvas id="vista" aria-hidden="true"></canvas>
     <canvas id="water" aria-hidden="true"></canvas>
 
     <section id="home" aria-label="Menu utama">
       <h1 aria-label="Satu Perahu">
-        <img class="satu" src="./art/satu.png" alt="Satu">
-        <img class="perahu" src="./art/perahu.png" alt="Perahu">
+        <img class="satu" data-art="satu" alt="Satu">
+        <img class="perahu" data-art="perahu" alt="Perahu">
         <i class="glint first"></i><i class="glint second"></i>
         <i class="glint third"></i><i class="glint fourth"></i>
       </h1>
-      <div class="meta"><img src="./art/teman.png" alt="">2 pemain <span>·</span> 1 atau 2 layar</div>
+      <div class="meta"><span>Bab 1</span> <i></i> Kantor Pos Jam 25</div>
       <canvas id="couple" width="264" height="160" role="img"
         aria-label="Oyen dan Mochi duduk berdampingan di perahu kayu."></canvas>
       <div class="choices">
-        <button class="panel primary" id="online"><img src="./art/daring.png" alt="">Main Online</button>
-        <button class="panel primary secondary" id="start"><img src="./art/teman.png" alt="">Satu Layar</button>
+        <button class="panel primary" id="story"><img data-art="buku" alt="">Mulai Cerita</button>
+        <button class="panel primary secondary" id="free"><img data-art="surat" alt="">Dayung Bebas</button>
+        <p class="players"><img data-art="teman" alt="">2 pemain <span>·</span> 1 atau 2 layar</p>
       </div>
       <button class="panel toolbar-label" id="inbox" aria-label="Kotak Surat">
-        <img src="./art/surat.png" alt=""><span>Kotak Surat</span>
+        <img data-art="surat" alt=""><span>Kotak Surat</span>
       </button>
     </section>
 
     <section id="game" hidden aria-label="Mendayung di telaga">
       <button class="panel tool" id="pause" aria-label="Jeda" aria-keyshortcuts="Escape">
-        <img src="./art/jeda.png" alt="">
+        <img data-art="jeda" alt="">
       </button>
       <button class="panel tool" id="love" aria-label="Kirim hati" title="Kirim hati">
-        <img src="./art/hati.png" alt="">
+        <img data-art="hati" alt="">
       </button>
       <button id="score" class="panel" aria-label="Baca ulang surat yang ditemukan" disabled>
-        <img src="./art/surat.png" alt="">
+        <img data-art="surat" alt="">
         <span id="count" aria-live="polite">0</span><span class="slash">/</span>3
       </button>
-      <p id="hint" aria-live="polite"></p>
+      <div id="directions"><span id="mission" hidden></span><p id="hint" aria-live="polite"></p></div>
       <div class="paddles">
         <button class="panel paddle left" id="left" aria-label="Dayung kiri, Oyen" aria-keyshortcuts="A" aria-pressed="false">
           <span class="portrait oyen"></span><span>Oyen</span><kbd>A</kbd>
@@ -66,38 +62,97 @@
       </div>
     </section>
 
+    <section id="episode" hidden aria-label="Cerita Kantor Pos Jam 25">
+      <button class="panel tool" id="scene-pause" aria-label="Jeda cerita">
+        <img data-art="jeda" alt="">
+      </button>
+      <div id="scene-time"><img data-art="jam" alt=""><span id="time"></span><span id="place"></span></div>
+      <canvas id="stage" width="404" height="184" aria-hidden="true"></canvas>
+      <div id="scene-talk" class="talk-slot"></div>
+      <article class="panel" id="script" aria-live="polite">
+        <div id="speaker"><img id="face" data-art="wajah-mochi" alt=""><h2 id="who"></h2></div>
+        <p id="line"></p>
+        <div id="route" hidden>
+          <div id="turn"></div>
+          <div class="pair-buttons">
+            <button id="route-0" class="panel choice"><img alt=""><span></span></button>
+            <button id="route-1" class="panel choice"><img alt=""><span></span></button>
+          </div>
+        </div>
+        <div id="rhythm" hidden>
+          <ol id="strip" aria-label="Urutan cap"></ol>
+          <div class="duet-line">
+            <p id="rhythm-hint"></p>
+            <button id="whisper" class="panel choice">Beri isyarat</button>
+          </div>
+          <div class="pair-buttons">
+            <button id="beat-0" class="panel choice" aria-keyshortcuts="A">
+              <img data-art="wajah-oyen" alt="">Oyen<kbd>A</kbd>
+            </button>
+            <button id="beat-1" class="panel choice" aria-keyshortcuts="L">
+              <img data-art="wajah-mochi" alt="">Mochi<kbd>L</kbd>
+            </button>
+          </div>
+        </div>
+        <div id="ink" hidden>
+          <textarea id="draft" aria-labelledby="who" aria-describedby="ink-hint"
+            autocomplete="off" spellcheck="false" rows="3" placeholder="Tulis pesan singkat buat pasanganmu…"></textarea>
+          <div class="ink-detail">
+            <span id="ink-hint">Hanya untuk sesi ini. Kalian baca berdua di akhir.</span>
+            <span id="space"></span>
+          </div>
+          <div class="pair-buttons">
+            <button id="new-idea" class="panel choice">Ide lain</button>
+            <button id="seal-message" class="panel choice">
+              <img data-art="surat" alt="">Segel
+            </button>
+          </div>
+        </div>
+        <div id="delivery" tabindex="0" role="region" aria-label="Pesan Oyen dan Mochi" hidden>
+          <div><img data-art="wajah-oyen" alt="Oyen"><p id="from-0" dir="auto"></p></div>
+          <div><img data-art="wajah-mochi" alt="Mochi"><p id="from-1" dir="auto"></p></div>
+        </div>
+        <div id="scene-actions">
+          <button id="exit-story" class="link" hidden>Ke Menu</button>
+          <button id="advance" class="panel primary">Lanjut</button>
+        </div>
+      </article>
+    </section>
+
     <div class="tools">
       <button class="panel toolbar-label" id="how" title="Cara Main" aria-label="Cara Main">
-        <img src="./art/buku.png" alt=""><span>Cara Main</span>
+        <img data-art="buku" alt=""><span>Cara Main</span>
       </button>
       <button class="panel tool" id="audio" aria-label="Musik dan efek" title="Musik dan efek" aria-pressed="true">
-        <img src="./art/suara.png" alt="">
+        <img data-art="suara" alt="">
       </button>
       <button class="panel tool" id="expand" aria-label="Layar penuh" title="Layar penuh" aria-pressed="false" hidden>
-        <img src="./art/layar.png" alt="">
+        <img data-art="layar" alt="">
       </button>
     </div>
 
     <div id="talk" hidden>
       <button id="mic" class="panel comm" aria-pressed="false">
-        <img src="./art/mic-off.png" alt=""><span>Mic mati</span>
+        <img data-art="mic-off" alt=""><span>Mic mati</span>
       </button>
       <button id="listen" class="panel comm" aria-pressed="true">
-        <img src="./art/headset.png" alt=""><span></span>
+        <img data-art="headset" alt=""><span></span>
       </button>
     </div>
     <p id="notice" role="status" hidden></p>
 
     <dialog id="room" class="panel" aria-labelledby="room-title">
-      <button class="close" id="leave-room" aria-label="Keluar dari ruang"><img src="./art/tutup.png" alt=""></button>
+      <button class="close" id="leave-room" aria-label="Keluar dari ruang"><img data-art="tutup" alt=""></button>
       <h2 id="room-title">Main Online</h2>
       <div class="crew">
         <div><span class="portrait oyen"></span>Oyen<small id="oyen-role">Buat ruang</small></div>
-        <img src="./art/hati.png" alt="">
+        <img data-art="hati" alt="">
         <div><span class="portrait mochi"></span>Mochi<small id="mochi-role">Gabung</small></div>
       </div>
       <p id="room-status" role="status"></p>
       <div id="choose-actions" class="stack">
+        <button class="panel primary secondary" id="start"><img data-art="teman" alt="">Satu Layar</button>
+        <div class="divider"><img data-art="daring" alt="">Dua perangkat</div>
         <button class="panel primary" id="create">Buat Ruang</button>
         <button class="link" id="join-mode">Gabung Ruang</button>
       </div>
@@ -121,15 +176,15 @@
     </dialog>
 
     <dialog id="guide" class="panel" aria-labelledby="guide-title">
-      <button class="close" id="close-guide" aria-label="Tutup"><img src="./art/tutup.png" alt=""></button>
+      <button class="close" id="close-guide" aria-label="Tutup"><img data-art="tutup" alt=""></button>
       <h2 id="guide-title">Cara Main</h2>
-      <p>Ambil 3 surat di telaga. Pegang satu dayung per pemain.</p>
+      <p>Kalian berbagi satu perahu. Pilih Mulai Cerita untuk mengejar jam yang hilang, atau Dayung Bebas untuk berburu surat.</p>
       <div class="pair">
         <div><span class="portrait oyen"></span>Oyen <kbd>A</kbd><small>Belok kanan</small></div>
         <div><span class="portrait mochi"></span>Mochi <kbd>L</kbd><small>Belok kiri</small></div>
       </div>
-      <p>Tahan berdua untuk maju. Ikuti petunjuk di atas dayung saat mengambil surat.</p>
-      <p class="emphasis">Beda HP? Pilih Main Online, buat ruang, lalu kirim tautan ke pasanganmu. Mic bisa dinyalakan kapan saja di ruang berdua.</p>
+      <p>Tahan berdua untuk maju. Dekati cahaya di air, lalu ikuti petunjuk Tahan atau Lepas saat meraih surat.</p>
+      <p class="emphasis">Beda HP? Pilih Buat Ruang lalu kirim tautan ke pasanganmu. Saat bermain musik, baca cap bergantian. Gunakan mic atau tombol Beri isyarat.</p>
       <div id="guide-talk" class="talk-slot"></div>
       <button class="panel primary" id="understand">Mengerti</button>
     </dialog>
@@ -143,11 +198,15 @@
     </dialog>
 
     <dialog id="ending" class="panel letter" aria-labelledby="end-title">
-      <button class="close" id="close-mail" aria-label="Tutup kotak surat"><img src="./art/tutup.png" alt=""></button>
+      <button class="close" id="close-mail" aria-label="Tutup kotak surat"><img data-art="tutup" alt=""></button>
+      <div id="mail-tabs" hidden>
+        <button id="all-notes">Surat</button>
+        <button id="replies">Balasan</button>
+      </div>
       <div class="letter-head">
-        <button id="prev" aria-label="Surat sebelumnya"><img src="./art/kiri.png" alt=""></button>
-        <button id="seal" aria-label="Kirim hati"><img class="seal" src="./art/stempel-ikan.png" alt=""></button>
-        <button id="next" aria-label="Surat berikutnya"><img src="./art/kanan.png" alt=""></button>
+        <button id="prev" aria-label="Surat sebelumnya"><img data-art="kiri" alt=""></button>
+        <button id="seal" aria-label="Kirim hati"><img class="seal" data-art="stempel-ikan" alt=""></button>
+        <button id="next" aria-label="Surat berikutnya"><img data-art="kanan" alt=""></button>
       </div>
       <div id="index"></div>
       <h2 id="end-title"></h2>
@@ -157,7 +216,7 @@
       <button class="panel primary" id="again">Lanjut</button>
       <button class="link" id="menu">Ke Menu</button>
     </dialog>
-    <noscript>Aktifkan JavaScript untuk memainkan Satu Perahu.</noscript>
+    <noscript><style>#loading { display:none; }</style>Aktifkan JavaScript untuk memainkan Satu Perahu.</noscript>
   </main>
 </body>
 </html>

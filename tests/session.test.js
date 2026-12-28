@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { drawings } from '../public/draw/pixels.js';
+import '../public/draw/stationery.js';
 import { DOCK_RADIUS, GOAL, arena, hint, newRound, pickup, target } from '../public/game.js';
 import { deck, ending, letters, readLetter } from '../public/letters.js';
 import { act, advance, follow, isSnapshot, lake, project, session } from '../public/session.js';
@@ -148,6 +149,6 @@ test('every letter has its own title, a stamp and a reachable place in the deck'
   assert.equal(new Set(cards.map(card => card.title)).size, 15);
   for (const card of cards) {
     assert.ok(card.body.length > 20 && card.author);
-    assert.ok(existsSync(new URL('../public/art/stempel-' + card.stamp + '.png', import.meta.url)));
+    assert.ok(drawings['stempel-' + card.stamp].p.some(Boolean));
   }
 });

@@ -82,7 +82,17 @@ export function play(name) {
     return;
   }
   if (name === 'bump') return note(54, t, .28, .22, 'triangle', -14);
+  if (name === 'quack') {
+    note(63, t, .16, .16, 'triangle', -7);
+    note(66, t+.13, .18, .15, 'triangle', -9);
+    return;
+  }
+  if (name === 'bell') {
+    for (const pitch of [55,67,74,79]) note(pitch, t, 2.8, .18, 'sine');
+    return;
+  }
   const sequence = {
+    light: [79,84],
     tap: [76, 79],
     kiss: [79, 84, 88, 91],
     start: [60, 67, 72, 76],
@@ -106,4 +116,12 @@ export function music() {
   if (lead && tick % 128 >= 64) note(lead, next, 1.7, .068, 'triangle');
   next += .373;
   tick++;
+}
+
+// Tin lids have a short, bright overtone. Garden bells ring out longer.
+export function duetNote(index,place) {
+  if (!enabled || !context) return;
+  const pitch=(place ? [72,76,79,74,76,84] : [67,72,74,79,76,72])[index];
+  note(pitch,context.currentTime,place ? 1.35 : .58,.31,place?'sine':'triangle');
+  note(pitch+(place?12:19),context.currentTime,.28,.12,'sine',place?0:-3);
 }
